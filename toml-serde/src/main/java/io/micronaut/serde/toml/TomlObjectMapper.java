@@ -23,9 +23,12 @@ import io.micronaut.serde.Deserializer;
 import io.micronaut.serde.Encoder;
 import io.micronaut.serde.LimitingStream;
 import io.micronaut.serde.ObjectMapper;
+import io.micronaut.serde.SerdeIntrospections;
 import io.micronaut.serde.SerdeRegistry;
 import io.micronaut.serde.Serializer;
+import io.micronaut.serde.config.DeserializationConfiguration;
 import io.micronaut.serde.config.SerdeConfiguration;
+import io.micronaut.serde.config.SerializationConfiguration;
 import io.micronaut.serde.support.util.JsonNodeDecoder;
 import io.micronaut.serde.support.util.JsonNodeEncoder;
 import io.micronaut.serde.toml.encodestyle.InlineRootEncoder;
@@ -117,6 +120,44 @@ public final class TomlObjectMapper implements ObjectMapper {
     @Override
     public @NonNull SerdeRegistry getSerdeRegistry() {
         return registry;
+    }
+
+    /**
+     * Create a new {@link ObjectMapper} with the given configuration values. A {@code null} parameter indicates the
+     * old configuration should be used.
+     *
+     * @param configuration The {@link SerdeConfiguration}
+     * @param serializationConfiguration The {@link SerializationConfiguration}
+     * @param deserializationConfiguration The {@link DeserializationConfiguration}
+     * @return A new {@link ObjectMapper} with the updated config
+     */
+    @Override
+    public @NonNull ObjectMapper cloneWithConfiguration(@Nullable SerdeConfiguration configuration,
+                                                        @Nullable SerializationConfiguration serializationConfiguration,
+                                                        @Nullable DeserializationConfiguration deserializationConfiguration) {
+        return cloneWithConfiguration(configuration, serializationConfiguration, deserializationConfiguration, null);
+    }
+
+    /**
+     * Create a new {@link ObjectMapper} with the given configuration values and introspections. A {@code null}
+     * parameter indicates the old configuration or introspections should be used.
+     *
+     * @param configuration The {@link SerdeConfiguration}
+     * @param serializationConfiguration The {@link SerializationConfiguration}
+     * @param deserializationConfiguration The {@link DeserializationConfiguration}
+     * @param introspections The {@link SerdeIntrospections}
+     * @return A new {@link ObjectMapper} with the updated config and introspections
+     */
+    @Override
+    public @NonNull ObjectMapper cloneWithConfiguration(@Nullable SerdeConfiguration configuration,
+                                                        @Nullable SerializationConfiguration serializationConfiguration,
+                                                        @Nullable DeserializationConfiguration deserializationConfiguration,
+                                                        @Nullable SerdeIntrospections introspections) {
+        SerdeConfiguration effective = configuration == null ? serdeConfiguration : configuration;
+        SerdeRegistry cloned = introspections == null
+            ? registry.cloneWithConfiguration(effective, serializationConfiguration, deserializationConfiguration)
+            : registry.cloneWithConfiguration(effective, serializationConfiguration, deserializationConfiguration, introspections);
+        return new TomlObjectMapper(cloned, effective, tomlConfiguration);
     }
 
     /**
