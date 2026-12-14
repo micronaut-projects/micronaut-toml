@@ -23,9 +23,13 @@ import io.micronaut.serde.Deserializer;
 import io.micronaut.serde.Encoder;
 import io.micronaut.serde.LimitingStream;
 import io.micronaut.serde.ObjectMapper;
+import io.micronaut.serde.SerdeIntrospections;
 import io.micronaut.serde.SerdeRegistry;
 import io.micronaut.serde.Serializer;
+import io.micronaut.serde.config.CoercionPolicy;
+import io.micronaut.serde.config.DeserializationConfiguration;
 import io.micronaut.serde.config.SerdeConfiguration;
+import io.micronaut.serde.config.SerializationConfiguration;
 import io.micronaut.serde.support.util.JsonNodeDecoder;
 import io.micronaut.serde.support.util.JsonNodeEncoder;
 import io.micronaut.serde.toml.encodestyle.InlineRootEncoder;
@@ -42,6 +46,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 
 /**
@@ -80,6 +85,7 @@ public final class TomlObjectMapper implements ObjectMapper {
     private final SerdeConfiguration serdeConfiguration;
     private final SerdeTomlConfiguration tomlConfiguration;
     private final MicronautTomlParserAdapter parserAdapter;
+    private final CoercionPolicy coercionPolicy;
 
     /**
      * Creates a TOML-backed {@link ObjectMapper}.
@@ -107,6 +113,11 @@ public final class TomlObjectMapper implements ObjectMapper {
         this.serdeConfiguration = serdeConfiguration;
         this.tomlConfiguration = tomlConfiguration;
         this.parserAdapter = parserAdapter;
+        try (Deserializer.DecoderContext context = registry.newDecoderContext(null)) {
+            this.coercionPolicy = CoercionPolicy.fromConfiguration(context.getDeserializationConfiguration().orElse(null));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     /**
@@ -117,6 +128,44 @@ public final class TomlObjectMapper implements ObjectMapper {
     @Override
     public @NonNull SerdeRegistry getSerdeRegistry() {
         return registry;
+    }
+
+    /**
+     * Create a new {@link ObjectMapper} with the given configuration values. A {@code null} parameter indicates the
+     * old configuration should be used.
+     *
+     * @param configuration The {@link SerdeConfiguration}
+     * @param serializationConfiguration The {@link SerializationConfiguration}
+     * @param deserializationConfiguration The {@link DeserializationConfiguration}
+     * @return A new {@link ObjectMapper} with the updated config
+     */
+    @Override
+    public @NonNull ObjectMapper cloneWithConfiguration(@Nullable SerdeConfiguration configuration,
+                                                        @Nullable SerializationConfiguration serializationConfiguration,
+                                                        @Nullable DeserializationConfiguration deserializationConfiguration) {
+        return cloneWithConfiguration(configuration, serializationConfiguration, deserializationConfiguration, null);
+    }
+
+    /**
+     * Create a new {@link ObjectMapper} with the given configuration values and introspections. A {@code null}
+     * parameter indicates the old configuration or introspections should be used.
+     *
+     * @param configuration The {@link SerdeConfiguration}
+     * @param serializationConfiguration The {@link SerializationConfiguration}
+     * @param deserializationConfiguration The {@link DeserializationConfiguration}
+     * @param introspections The {@link SerdeIntrospections}
+     * @return A new {@link ObjectMapper} with the updated config and introspections
+     */
+    @Override
+    public @NonNull ObjectMapper cloneWithConfiguration(@Nullable SerdeConfiguration configuration,
+                                                        @Nullable SerializationConfiguration serializationConfiguration,
+                                                        @Nullable DeserializationConfiguration deserializationConfiguration,
+                                                        @Nullable SerdeIntrospections introspections) {
+        SerdeConfiguration effective = configuration == null ? serdeConfiguration : configuration;
+        SerdeRegistry cloned = introspections == null
+            ? registry.cloneWithConfiguration(effective, serializationConfiguration, deserializationConfiguration)
+            : registry.cloneWithConfiguration(effective, serializationConfiguration, deserializationConfiguration, introspections);
+        return new TomlObjectMapper(cloned, effective, tomlConfiguration);
     }
 
     /**
@@ -133,7 +182,7 @@ public final class TomlObjectMapper implements ObjectMapper {
         JsonNode tree = parserAdapter.parse(inputStream);
         Deserializer.DecoderContext decoderContext = registry.newDecoderContext(null);
         Deserializer<? extends T> deserializer = decoderContext.findDeserializer(type).createSpecific(decoderContext, type);
-        return deserializer.deserializeNullable(JsonNodeDecoder.create(tree, limits()), decoderContext, type);
+        return deserializer.deserializeNullable(JsonNodeDecoder.create(tree, limits(), coercionPolicy), decoderContext, type);
     }
 
     /**
@@ -163,7 +212,7 @@ public final class TomlObjectMapper implements ObjectMapper {
     public <T> @Nullable T readValueFromTree(@NonNull JsonNode tree, @NonNull Argument<T> type) throws IOException {
         Deserializer.DecoderContext decoderContext = registry.newDecoderContext(null);
         Deserializer<? extends T> deserializer = decoderContext.findDeserializer(type).createSpecific(decoderContext, type);
-        return deserializer.deserializeNullable(JsonNodeDecoder.create(tree, limits()), decoderContext, type);
+        return deserializer.deserializeNullable(JsonNodeDecoder.create(tree, limits(), coercionPolicy), decoderContext, type);
     }
 
     /**
