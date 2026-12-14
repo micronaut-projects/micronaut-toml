@@ -1,8 +1,10 @@
 package io.micronaut.serde.toml
 
 import io.micronaut.context.ApplicationContext
+import io.micronaut.core.beans.BeanIntrospection
 import io.micronaut.core.type.Argument
 import io.micronaut.json.tree.JsonNode
+import io.micronaut.serde.SerdeIntrospections
 import io.micronaut.serde.annotation.Serdeable
 import io.micronaut.serde.config.DeserializationConfiguration
 import io.micronaut.serde.config.SerdeConfiguration
@@ -26,6 +28,9 @@ class TomlObjectMapperSpec extends AbstractMicronautTomlSerdeSpec implements Tes
     @Inject
     @Named("toml")
     TomlObjectMapper tomlMapper
+
+    @Inject
+    SerdeIntrospections serdeIntrospections
 
     @Override
     Map<String, String> getProperties() {
@@ -423,5 +428,57 @@ userImage = 'AQIDBA=='
         cleanup:
         ctx.close()
         strictCtx.close()
+    }
+
+    void "cloneWithConfiguration applies the coercion configuration"() {
+        given:
+        def ctx = ApplicationContext.run(['micronaut.serde.deserialization.accept-float-as-int': false])
+        def strict = tomlMapper.cloneWithConfiguration(null, null, ctx.getBean(DeserializationConfiguration))
+        def toml = "pages = 3.5\n"
+        def tree = JsonNode.createObjectNode([pages: JsonNode.createNumberNode(3.5d)])
+
+        when:
+        strict.readValue(toml, Argument.of(Book))
+
+        then:
+        def fromToml = thrown(SerdeException)
+        fromToml.message.contains("Cannot coerce a floating point value to an integer")
+        tomlMapper.readValue(toml, Argument.of(Book)).pages == 3
+
+        when:
+        strict.readValueFromTree(tree, Argument.of(Book))
+
+        then:
+        def fromTree = thrown(SerdeException)
+        fromTree.message.contains("Cannot coerce a floating point value to an integer")
+        tomlMapper.readValueFromTree(tree, Argument.of(Book)).pages == 3
+
+        cleanup:
+        ctx.close()
+    }
+
+    void "cloneWithConfiguration uses the given introspections"() {
+        given:
+        List<Class<?>> lookups = []
+        def introspections = new SerdeIntrospections() {
+            @Override
+            <T> BeanIntrospection<T> getSerializableIntrospection(Argument<T> type) {
+                serdeIntrospections.getSerializableIntrospection(type)
+            }
+
+            @Override
+            <T> BeanIntrospection<T> getDeserializableIntrospection(Argument<T> type) {
+                lookups << type.type
+                serdeIntrospections.getDeserializableIntrospection(type)
+            }
+        }
+        def mapper = tomlMapper.cloneWithConfiguration(null, null, null, introspections)
+
+        when:
+        ExcludedBean bean = mapper.readValue("text = 'value'\n", Argument.of(ExcludedBean))
+
+        then:
+        bean.text == "value"
+        lookups.contains(ExcludedBean)
     }
 }
