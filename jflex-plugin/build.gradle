@@ -2,10 +2,6 @@ plugins {
     id 'java-gradle-plugin'
 }
 
-repositories {
-    mavenCentral()
-}
-
 dependencies {
     implementation libs.jflex
 }
