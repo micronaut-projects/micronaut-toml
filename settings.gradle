@@ -19,6 +19,7 @@ include 'toml'
 include 'toml-serde'
 include 'toml-serde-tck'
 include 'doc-examples:example-toml-java'
+include 'doc-examples:example-toml-scala'
 include 'test-suite-toml-jackson-databind'
 
 micronautBuild {
