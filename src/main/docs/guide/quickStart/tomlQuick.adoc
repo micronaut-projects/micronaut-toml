@@ -6,7 +6,7 @@ Add the following artifact to the `dependencies` block:
 
 dependency:toml-serde[groupId="io.micronaut.toml",scope="implementation"]
 
-[.lang-scala]
+[.multi-language-text.lang-scala]
 --
 For Scala, set up the Micronaut compiler plugin as described in the https://micronaut-projects.github.io/micronaut-scala/1.0.0-M3/guide/#buildTools[Micronaut Scala guide], and add the processor of Micronaut Serialization and the Scala runtime support. In Gradle:
 
