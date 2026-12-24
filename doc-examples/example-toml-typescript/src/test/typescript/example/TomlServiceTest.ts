@@ -12,6 +12,6 @@ export class TomlServiceTest {
     @Test
     itHasTheTomlMapper(): void {
         const toml = this.tomlService.tomlMapper().writeValueAsString(new Book("The Stand", 50));
-        Assertions.assertTrue(toml.includes("title = 'The Stand'"), toml);
+        Assertions.assertTrue(/^title\s*=\s*['"]The Stand['"]/m.test(toml), toml);
     }
 }
