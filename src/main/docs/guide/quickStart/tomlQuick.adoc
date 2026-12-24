@@ -6,6 +6,28 @@ Add the following artifact to the `dependencies` block:
 
 dependency:toml-serde[groupId="io.micronaut.toml",scope="implementation"]
 
+[.multi-language-text.lang-scala]
+--
+For Scala, set up the Micronaut compiler plugin as described in the https://micronaut-projects.github.io/micronaut-scala/1.0.0-M3/guide/#buildTools[Micronaut Scala guide], and add the processor of Micronaut Serialization and the Scala runtime support. In Gradle:
+
+[source,groovy]
+----
+dependencies {
+    scalaCompilerPlugins "io.micronaut.scala:micronaut-inject-scala_3.9.0:1.0.0-M3" // <1>
+    compileOnly("io.micronaut.serde:micronaut-serde-processor:3.2.6") { // <2>
+        attributes {
+            attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_RUNTIME)) // <3>
+        }
+    }
+    runtimeOnly "io.micronaut.scala:micronaut-runtime-scala:1.0.0-M3" // <4>
+}
+----
+<1> The compiler plugin. The suffix of its name is the full Scala version of the application.
+<2> The plugin loads processors from the compile classpath instead of from an annotation processor path.
+<3> `compileOnly` leaves out the runtime dependencies of a dependency, and the processor needs its own to run. This asks for them for the processor only.
+<4> Reads and writes `Option`, Scala collections and enums.
+--
+
 The TOML module contributes a named mapper bean.
 Inject `@Named(TomlObjectMapper.NAME)` when an application has more than one api:serde.ObjectMapper[]:
 
