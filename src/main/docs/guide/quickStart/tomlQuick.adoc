@@ -11,6 +11,9 @@ Inject `@Named(TomlObjectMapper.NAME)` when an application has more than one api
 
 snippet::example.TomlService[project-base="doc-examples/example-toml", source="main"]
 
+[.lang-typescript]
+NOTE: `TomlObjectMapper` is an internal class, which is not declared to TypeScript. Use the name of the bean itself, `@Named("toml")`.
+
 With the correct dependencies in place you can now define an object to be serialized:
 
 snippet::example.Book[project-base="doc-examples/example-toml", source="main"]
