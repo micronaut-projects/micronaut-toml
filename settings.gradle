@@ -7,7 +7,7 @@ pluginManagement {
 }
 
 plugins {
-    id 'io.micronaut.build.shared.settings' version '8.2.3'
+    id 'io.micronaut.build.shared.settings' version '8.4.0'
 }
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
@@ -18,10 +18,17 @@ include 'toml-bom'
 include 'toml'
 include 'toml-serde'
 include 'toml-serde-tck'
+include 'doc-examples:example-toml-groovy'
 include 'doc-examples:example-toml-java'
+include 'doc-examples:example-toml-kotlin'
+include 'doc-examples:example-toml-python'
+include 'doc-examples:example-toml-typescript'
 include 'test-suite-toml-jackson-databind'
 
 micronautBuild {
     useStandardizedProjectNames = true
     importMicronautCatalog()
+
+    // until Micronaut Core 5.4.0 is released
+    requiresDevelopmentVersion("micronaut-core", "claude/typescript-spike-tsc-api")
 }
