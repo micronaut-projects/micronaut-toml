@@ -24,5 +24,6 @@ dependencies {
 
 tasks.withType(Test).configureEach {
     useJUnitPlatform()
+    // One Python context is enough for these tests, as in the Python test suite of Micronaut Core
     systemProperty "micronaut.python.pool.enabled", "false"
 }
