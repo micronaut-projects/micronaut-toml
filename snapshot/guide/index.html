@@ -227,6 +227,46 @@ runtime = [
 </div>
 </p>
 </div>
+<div class="openblock multi-language-text lang-scala">
+<div class="content">
+<div class="paragraph">
+<p>For Scala, set up the Micronaut compiler plugin as described in the <a href="https://micronaut-projects.github.io/micronaut-scala/1.0.0-M3/guide/#buildTools">Micronaut Scala guide</a>, and add the processor of Micronaut Serialization and the Scala runtime support. In Gradle:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    scalaCompilerPlugins "io.micronaut.scala:micronaut-inject-scala_3.9.0:1.0.0-M3" <i class="conum" data-value="1"></i><b>(1)</b>
+    compileOnly("io.micronaut.serde:micronaut-serde-processor:3.2.6") { <i class="conum" data-value="2"></i><b>(2)</b>
+        attributes {
+            attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_RUNTIME)) <i class="conum" data-value="3"></i><b>(3)</b>
+        }
+    }
+    runtimeOnly "io.micronaut.scala:micronaut-runtime-scala:1.0.0-M3" <i class="conum" data-value="4"></i><b>(4)</b>
+}</code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>The compiler plugin. The suffix of its name is the full Scala version of the application.</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>The plugin loads processors from the compile classpath instead of from an annotation processor path.</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="3"></i><b>3</b></td>
+<td><code>compileOnly</code> leaves out the runtime dependencies of a dependency, and the processor needs its own to run. This asks for them for the processor only.</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="4"></i><b>4</b></td>
+<td>Reads and writes <code>Option</code>, Scala collections and enums.</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
 <div class="paragraph">
 <p>The TOML module contributes a named mapper bean.
 Inject <code>@Named(TomlObjectMapper.NAME)</code> when an application has more than one <a href="../api/io/micronaut/serde/ObjectMapper.html">ObjectMapper</a>:</p>
@@ -252,6 +292,18 @@ final class TomlService {
         return tomlMapper;
     }
 }</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">package example
+
+import io.micronaut.serde.ObjectMapper
+import io.micronaut.serde.toml.TomlObjectMapper
+import jakarta.inject.{Named, Singleton}
+
+@Singleton
+class TomlService(@Named(TomlObjectMapper.NAME) val tomlMapper: ObjectMapper)</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -281,6 +333,16 @@ public class Book {
         return pages;
     }
 }</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">package example
+
+import io.micronaut.serde.annotation.Serdeable
+
+@Serdeable
+case class Book(title: String, pages: Int)</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -316,6 +378,28 @@ public class BookTest {
         assertEquals(50, book.getPages());
     }
 }</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">package example
+
+import io.micronaut.serde.ObjectMapper
+import io.micronaut.serde.toml.TomlObjectMapper
+import io.micronaut.test.extensions.junit5.annotation.MicronautTest
+import jakarta.inject.Named
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+
+@MicronautTest
+class BookTest(@Named(TomlObjectMapper.NAME) tomlMapper: ObjectMapper):
+
+  @Test
+  def testWriteReadBook(): Unit =
+    val result = tomlMapper.writeValueAsString(Book("The Stand", 50))
+
+    val book = tomlMapper.readValue(result, classOf[Book])
+    assertEquals(Book("The Stand", 50), book)</code></pre>
 </div>
 </div>
 <div class="paragraph">
