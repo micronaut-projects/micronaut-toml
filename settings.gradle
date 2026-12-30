@@ -23,6 +23,7 @@ include 'doc-examples:example-toml-java'
 include 'doc-examples:example-toml-kotlin'
 include 'doc-examples:example-toml-python'
 include 'doc-examples:example-toml-typescript'
+include 'doc-examples:example-toml-scala'
 include 'test-suite-toml-jackson-databind'
 
 micronautBuild {
