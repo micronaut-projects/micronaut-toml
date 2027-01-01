@@ -70,6 +70,8 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#getSerdeRegistry()" tabindex="0">getSerdeRegistry()</a></li>
+<li><a href="#cloneWithConfiguration(io.micronaut.serde.config.SerdeConfiguration,io.micronaut.serde.config.SerializationConfiguration,io.micronaut.serde.config.DeserializationConfiguration)" tabindex="0">cloneWithConfiguration(SerdeConfiguration, SerializationConfiguration, DeserializationConfiguration)</a></li>
+<li><a href="#cloneWithConfiguration(io.micronaut.serde.config.SerdeConfiguration,io.micronaut.serde.config.SerializationConfiguration,io.micronaut.serde.config.DeserializationConfiguration,io.micronaut.serde.SerdeIntrospections)" tabindex="0">cloneWithConfiguration(SerdeConfiguration, SerializationConfiguration, DeserializationConfiguration, SerdeIntrospections)</a></li>
 <li><a href="#readValue(java.io.InputStream,io.micronaut.core.type.Argument)" tabindex="0">readValue(InputStream, Argument)</a></li>
 <li><a href="#readValue(byte%5B%5D,io.micronaut.core.type.Argument)" tabindex="0">readValue(byte[], Argument)</a></li>
 <li><a href="#readValueFromTree(io.micronaut.json.tree.JsonNode,io.micronaut.core.type.Argument)" tabindex="0">readValueFromTree(JsonNode, Argument)</a></li>
@@ -184,6 +186,21 @@ number-token length — together with the serde nesting-depth limit.</div>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NonNull io.micronaut.serde.ObjectMapper</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#cloneWithConfiguration(io.micronaut.serde.config.SerdeConfiguration,io.micronaut.serde.config.SerializationConfiguration,io.micronaut.serde.config.DeserializationConfiguration)" class="member-name-link">cloneWithConfiguration</a><wbr>(@Nullable io.micronaut.serde.config.SerdeConfiguration&nbsp;configuration,
+ @Nullable io.micronaut.serde.config.SerializationConfiguration&nbsp;serializationConfiguration,
+ @Nullable io.micronaut.serde.config.DeserializationConfiguration&nbsp;deserializationConfiguration)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Create a new <code>ObjectMapper</code> with the given configuration values.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NonNull io.micronaut.serde.ObjectMapper</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#cloneWithConfiguration(io.micronaut.serde.config.SerdeConfiguration,io.micronaut.serde.config.SerializationConfiguration,io.micronaut.serde.config.DeserializationConfiguration,io.micronaut.serde.SerdeIntrospections)" class="member-name-link">cloneWithConfiguration</a><wbr>(@Nullable io.micronaut.serde.config.SerdeConfiguration&nbsp;configuration,
+ @Nullable io.micronaut.serde.config.SerializationConfiguration&nbsp;serializationConfiguration,
+ @Nullable io.micronaut.serde.config.DeserializationConfiguration&nbsp;deserializationConfiguration,
+ @Nullable io.micronaut.serde.SerdeIntrospections&nbsp;introspections)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Create a new <code>ObjectMapper</code> with the given configuration values and introspections.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NonNull io.micronaut.serde.SerdeRegistry</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSerdeRegistry()" class="member-name-link">getSerdeRegistry</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -256,7 +273,7 @@ number-token length — together with the serde nesting-depth limit.</div>
 <code>cloneWithViewClass, createBatchReader, createReactiveParser, createSpecific, createStreamWriter, detectFeatures, readValue, readValue, readValue, readValue, readValue, readValue, readValueFromTree, supportsBatchReading, updateValueFromTree, writeValueAsString, writeValueAsString, writeValueAsString</code></div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-io.micronaut.serde.ObjectMapper">Methods inherited from interface&nbsp;io.micronaut.serde.ObjectMapper</h3>
-<code>cloneWithConfiguration, cloneWithConfiguration, cloneWithFeatures, updateValue, updateValue, updateValue, updateValue, updateValue</code></div>
+<code>cloneWithFeatures, updateValue, updateValue, updateValue, updateValue, updateValue</code></div>
 </section>
 </li>
 </ul>
@@ -329,6 +346,52 @@ number-token length — together with the serde nesting-depth limit.</div>
 <dd><code>getSerdeRegistry</code>&nbsp;in interface&nbsp;<code>io.micronaut.serde.ObjectMapper</code></dd>
 <dt>Returns:</dt>
 <dd>The serde registry</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="cloneWithConfiguration(io.micronaut.serde.config.SerdeConfiguration,io.micronaut.serde.config.SerializationConfiguration,io.micronaut.serde.config.DeserializationConfiguration)">
+<h3>cloneWithConfiguration</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">@NonNull io.micronaut.serde.ObjectMapper</span>&nbsp;<span class="element-name">cloneWithConfiguration</span><wbr><span class="parameters">(@Nullable io.micronaut.serde.config.SerdeConfiguration&nbsp;configuration,
+ @Nullable io.micronaut.serde.config.SerializationConfiguration&nbsp;serializationConfiguration,
+ @Nullable io.micronaut.serde.config.DeserializationConfiguration&nbsp;deserializationConfiguration)</span></div>
+<div class="block">Create a new <code>ObjectMapper</code> with the given configuration values. A <code>null</code> parameter indicates the
+old configuration should be used.</div>
+<dl class="notes">
+<dt>Specified by:</dt>
+<dd><code>cloneWithConfiguration</code>&nbsp;in interface&nbsp;<code>io.micronaut.serde.ObjectMapper</code></dd>
+<dt>Parameters:</dt>
+<dd><code>configuration</code> - The <code>SerdeConfiguration</code></dd>
+<dd><code>serializationConfiguration</code> - The <code>SerializationConfiguration</code></dd>
+<dd><code>deserializationConfiguration</code> - The <code>DeserializationConfiguration</code></dd>
+<dt>Returns:</dt>
+<dd>A new <code>ObjectMapper</code> with the updated config</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="cloneWithConfiguration(io.micronaut.serde.config.SerdeConfiguration,io.micronaut.serde.config.SerializationConfiguration,io.micronaut.serde.config.DeserializationConfiguration,io.micronaut.serde.SerdeIntrospections)">
+<h3>cloneWithConfiguration</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">@NonNull io.micronaut.serde.ObjectMapper</span>&nbsp;<span class="element-name">cloneWithConfiguration</span><wbr><span class="parameters">(@Nullable io.micronaut.serde.config.SerdeConfiguration&nbsp;configuration,
+ @Nullable io.micronaut.serde.config.SerializationConfiguration&nbsp;serializationConfiguration,
+ @Nullable io.micronaut.serde.config.DeserializationConfiguration&nbsp;deserializationConfiguration,
+ @Nullable io.micronaut.serde.SerdeIntrospections&nbsp;introspections)</span></div>
+<div class="block">Create a new <code>ObjectMapper</code> with the given configuration values and introspections. A <code>null</code>
+parameter indicates the old configuration or introspections should be used.</div>
+<dl class="notes">
+<dt>Specified by:</dt>
+<dd><code>cloneWithConfiguration</code>&nbsp;in interface&nbsp;<code>io.micronaut.serde.ObjectMapper</code></dd>
+<dt>Parameters:</dt>
+<dd><code>configuration</code> - The <code>SerdeConfiguration</code></dd>
+<dd><code>serializationConfiguration</code> - The <code>SerializationConfiguration</code></dd>
+<dd><code>deserializationConfiguration</code> - The <code>DeserializationConfiguration</code></dd>
+<dd><code>introspections</code> - The <code>SerdeIntrospections</code></dd>
+<dt>Returns:</dt>
+<dd>A new <code>ObjectMapper</code> with the updated config and introspections</dd>
 </dl>
 </div>
 </section>
