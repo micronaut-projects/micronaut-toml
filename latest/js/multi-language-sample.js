@@ -2,18 +2,24 @@ var BUILD_MAVEN = "maven";
 var BUILD_GRADLE = "gradle";
 var BUILD_GRADLE_GROOVY = "gradle-groovy";
 var BUILD_GRADLE_KOTLIN = "gradle-kotlin";
+var BUILD_PYRONAUT = "pyronaut";
+var BUILD_NPM = "npm";
 var LANG_JAVA = "java";
 var LANG_GROOVY = "groovy";
 var LANG_KOTLIN = "kotlin";
+var LANG_SCALA = "scala";
 var LANG_PYTHON = "python";
+var LANG_TYPESCRIPT = "typescript";
 var CONFIG_YAML = "yaml";
 var CONFIG_TOML = "toml";
 var CONFIG_HOCON = "hocon";
 var CONFIG_JSON = "json-config";
 var CONFIG_PROPERTIES = "properties";
 var CONFIG_GROOVY = "groovy-config";
-var MICRONAUT_SUPPORTED_BUILDS = [BUILD_GRADLE, BUILD_GRADLE_GROOVY, BUILD_GRADLE_KOTLIN, BUILD_MAVEN];
-var MICRONAUT_SUPPORTED_LANGS = [LANG_JAVA, LANG_GROOVY, LANG_KOTLIN, LANG_PYTHON];
+var MICRONAUT_SUPPORTED_BUILDS = [BUILD_GRADLE, BUILD_GRADLE_GROOVY, BUILD_GRADLE_KOTLIN, BUILD_MAVEN, BUILD_PYRONAUT, BUILD_NPM];
+// JVM builds: selecting one of them while the preferred language has a build of its own switches the language back to Java
+var MICRONAUT_JVM_BUILDS = [BUILD_GRADLE, BUILD_GRADLE_GROOVY, BUILD_GRADLE_KOTLIN, BUILD_MAVEN];
+var MICRONAUT_SUPPORTED_LANGS = [LANG_JAVA, LANG_GROOVY, LANG_KOTLIN, LANG_SCALA, LANG_PYTHON, LANG_TYPESCRIPT];
 var MICRONAUT_SUPPORTED_CONFIG_LANGS = [CONFIG_YAML, CONFIG_TOML, CONFIG_HOCON, CONFIG_PROPERTIES, CONFIG_GROOVY, CONFIG_JSON];
 var DEFAULT_SUPPORTED_LANG = LANG_JAVA;
 var DEFAULT_BUILD = BUILD_GRADLE;
@@ -38,8 +44,16 @@ function postProcessCodeBlocks() {
     //  4) Only 1 sample of each language can exist in the same collection.
 
 
+    // The build tools of the languages that are not built with Gradle or Maven. A guide shows the dependencies of an
+    // npm project only where it is asked to, and the build of TypeScript is left as it is otherwise.
+    var languageBuilds = {};
+    languageBuilds[LANG_PYTHON] = BUILD_PYRONAUT;
+    if (document.querySelector('.multi-language-sample code[data-lang="' + BUILD_NPM + '"]') !== null) {
+        languageBuilds[LANG_TYPESCRIPT] = BUILD_NPM;
+    }
+
     var preferredLanguage = initPreferredLanguage();
-    var preferredBuild = initPreferredBuild();
+    var preferredBuild = reconcilePreferredBuild(preferredLanguage, initPreferredBuild());
     var preferredConfig = initPreferredConfig();
 
     function isBuild(optionId) {
@@ -72,6 +86,30 @@ function postProcessCodeBlocks() {
         return build;
     }
 
+    // A persisted build which doesn't match the persisted language is corrected
+    function reconcilePreferredBuild(lang, build) {
+        var matching = buildOfLanguage(lang, build);
+        if (matching !== build) {
+            window.localStorage.setItem(LOCALSTORAGE_KEY_BUILD, matching);
+        }
+        return matching;
+    }
+
+    // The build tool of the language, or for a JVM language the build given if it is one of the JVM
+    function buildOfLanguage(lang, build) {
+        return languageBuilds[lang] || (MICRONAUT_JVM_BUILDS.indexOf(build) > -1 ? build : DEFAULT_BUILD);
+    }
+
+    // The language a build tool is for: the preferred one, unless one of the two is tied to another
+    function languageOfBuild(build, lang) {
+        for (var candidate in languageBuilds) {
+            if (languageBuilds[candidate] === build) {
+                return candidate;
+            }
+        }
+        return languageBuilds[lang] ? DEFAULT_SUPPORTED_LANG : lang;
+    }
+
     // Ensure preferred config language is valid, defaulting to YAML
     function initPreferredConfig() {
         var lang = window.localStorage.getItem(LOCALSTORAGE_KEY_CONFIG);
@@ -89,6 +127,12 @@ function postProcessCodeBlocks() {
         }
         if (CONFIG_JSON === string) {
             return "JSON";
+        }
+        if (LANG_TYPESCRIPT === string) {
+            return "TypeScript";
+        }
+        if (BUILD_NPM === string) {
+            return "npm";
         }
         var langSlices = string.split("-");
         var title = capitalizeWord(langSlices[0]);
@@ -174,6 +218,51 @@ function postProcessCodeBlocks() {
                 el.classList.remove("hidden");
             }
         });
+
+        showTextOfLanguage(languageId);
+    }
+
+    // Text marked for some languages, with a role such as [.lang-typescript], is shown to the readers of those alone.
+    // Where the page has no sample to select any of them with, a reader could not get to it, and it stays. A sample
+    // within such text does not count: it is hidden with the text, and could not show it again.
+    function showTextOfLanguage(languageId) {
+        var selectable = [].slice.call(document.querySelectorAll(".multi-language-selector .language-option")).filter(function (optionEl) {
+            for (var el = optionEl.parentElement; el != null; el = el.parentElement) {
+                if (languagesOfText(el).length > 0) {
+                    return false;
+                }
+            }
+            return true;
+        }).map(function (optionEl) {
+            return optionEl.getAttribute("data-lang");
+        });
+        // The language chosen in another guide may be one this page has no sample of: the samples then show their
+        // first language, and the text goes with them.
+        if (selectable.indexOf(languageId) === -1) {
+            languageId = selectable.filter(function (lang) {
+                return MICRONAUT_SUPPORTED_LANGS.indexOf(lang) > -1;
+            })[0] || languageId;
+        }
+        [].slice.call(document.querySelectorAll("[class*='lang-']")).forEach(function (el) {
+            var languages = languagesOfText(el);
+            if (languages.length === 0 || el.classList.contains("multi-language-text")) {
+                return;
+            }
+            var reachable = languages.some(function (lang) {
+                return selectable.indexOf(lang) > -1;
+            });
+            if (reachable && languages.indexOf(languageId) === -1) {
+                el.classList.add("hidden");
+            } else {
+                el.classList.remove("hidden");
+            }
+        });
+    }
+
+    function languagesOfText(el) {
+        return MICRONAUT_SUPPORTED_LANGS.filter(function (lang) {
+            return el.classList.contains("lang-" + lang);
+        });
     }
 
     function ensureMultiLanguageSampleSectionsHydrated(languageId, buildId, configId) {
@@ -229,15 +318,18 @@ function postProcessCodeBlocks() {
                             var isOptionConfig = isConfig(optionId);
                             if (isOptionBuild) {
                                 window.localStorage.setItem(LOCALSTORAGE_KEY_BUILD, optionId);
+                                // keep the language and the build in sync
+                                window.localStorage.setItem(LOCALSTORAGE_KEY_LANG, languageOfBuild(optionId, initPreferredLanguage()));
                             }
                             if (isOptionLang) {
                                 window.localStorage.setItem(LOCALSTORAGE_KEY_LANG, optionId);
+                                window.localStorage.setItem(LOCALSTORAGE_KEY_BUILD, buildOfLanguage(optionId, initPreferredBuild()));
                             }
                             if (isOptionConfig) {
                                 window.localStorage.setItem(LOCALSTORAGE_KEY_CONFIG, optionId);
                             }
 
-                            switchSampleLanguage(isOptionLang ? optionId : initPreferredLanguage(), isOptionBuild ? optionId : initPreferredBuild(), isOptionConfig ? optionId : initPreferredConfig());
+                            switchSampleLanguage(initPreferredLanguage(), initPreferredBuild(), isOptionConfig ? optionId : initPreferredConfig());
 
                             // scroll to multi-lange selector. Offset the scroll a little bit to focus.
                             optionEl.scrollIntoView();
