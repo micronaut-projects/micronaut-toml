@@ -1,14 +1,13 @@
 package example
 
 import io.micronaut.serde.ObjectMapper
-import io.micronaut.serde.toml.TomlObjectMapper
 import io.micronaut.test.extensions.junit5.annotation.MicronautTest
 import jakarta.inject.Named
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 @MicronautTest
-class BookTest(@Named(TomlObjectMapper.NAME) tomlMapper: ObjectMapper):
+class BookTest(@Named("toml") tomlMapper: ObjectMapper):
 
   @Test
   def testWriteReadBook(): Unit =

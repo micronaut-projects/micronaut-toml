@@ -28,8 +28,8 @@ dependencies {
 <4> Reads and writes `Option`, Scala collections and enums.
 --
 
-The TOML module contributes a named mapper bean.
-Inject `@Named(TomlObjectMapper.NAME)` when an application has more than one api:serde.ObjectMapper[]:
+The TOML module contributes a mapper bean with the name `toml`.
+Inject `@Named("toml")` when an application has more than one api:serde.ObjectMapper[]:
 
 snippet::example.TomlService[project-base="doc-examples/example-toml", source="main"]
 
